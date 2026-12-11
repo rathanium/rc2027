@@ -9,11 +9,16 @@ export function Slide({ card }: { card: DiscoverCard }) {
   const { from, to, glow, motif } = card.art;
   return (
     <div className="absolute inset-0 overflow-hidden" style={{ background: `radial-gradient(120% 70% at 70% 22%, ${glow}55 0%, transparent 55%), linear-gradient(165deg, ${to} 0%, ${from} 78%)` }}>
-      {motif === "portrait" && <Portrait card={card} />}
+      {card.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={card.imageUrl} alt={card.title} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        motif === "portrait" && <Portrait card={card} />
+      )}
       {motif === "poster" && <PosterArt card={card} />}
       {motif === "slate" && <SlateArt card={card} />}
 
-      <div className="pointer-events-none absolute inset-0 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      {!card.imageUrl && <div className="pointer-events-none absolute inset-0 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
       {/* caption */}

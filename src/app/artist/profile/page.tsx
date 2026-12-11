@@ -50,9 +50,13 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
           <SectionTitle>Portfolio</SectionTitle>
           <ul className="grid grid-cols-2 gap-2">
             {a.media.map((m) => (
-              <li key={m.id} className="rounded border border-line bg-card p-3 text-sm">
+              <li key={m.id} className="overflow-hidden rounded border border-line bg-card text-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.url && <img src={m.url} alt={m.title} className="aspect-[3/4] w-full object-cover" />}
+                <div className="p-3">
                 <p className="font-medium">{m.title}</p>
                 <p className="text-xs text-muted">{m.kind.replace("_", " ")}{m.durationSec ? ` · ${Math.floor(m.durationSec / 60)}:${String(m.durationSec % 60).padStart(2, "0")}` : ""}{m.private ? " · private" : ""}</p>
+                </div>
               </li>
             ))}
           </ul>

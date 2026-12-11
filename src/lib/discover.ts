@@ -13,6 +13,7 @@ export interface DiscoverCard {
   verified: boolean;
   art: { from: string; to: string; glow: string; motif: "portrait" | "poster" | "slate" };
   initials: string;
+  imageUrl?: string; // an uploaded photo, shown full screen instead of placeholder art
   titleKn?: string;
   description: string;
   facts: { label: string; value: string }[];
@@ -54,6 +55,7 @@ export function discoverFeed(viewer: User): DiscoverCard[] {
         verified: false,
         art: { ...palette(p.refId), motif: "portrait" },
         initials: initialsOf(artist.displayName),
+        imageUrl: media?.url ?? artist.media.find((m) => m.kind === "photo" && !m.private && m.url)?.url,
         description: media ? `${media.title}. ${artist.bio ?? ""}`.trim() : artist.bio ?? "",
         facts: [
           { label: "City", value: artist.city },

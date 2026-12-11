@@ -47,8 +47,8 @@ const artist = (a: Partial<ArtistProfile> & Pick<ArtistProfile, "id" | "displayN
 
 export const demoArtists: ArtistProfile[] = [
   artist({ id: "art_kavya", userId: "u_kavya", displayName: "Kavya Shetty", displayNameKn: "ಕಾವ್ಯ ಶೆಟ್ಟಿ", dateOfBirth: "2000-06-14", gender: "female", city: "Bengaluru", willingToTravel: true, heightCm: 168, bodyType: "slim", languages: [{ language: "Kannada", proficiency: "native" }, { language: "Tulu", proficiency: "fluent" }, { language: "English", proficiency: "fluent" }, { language: "Hindi", proficiency: "conversational" }], skills: ["Bharatanatyam", "Carnatic vocals", "Theatre", "Dubbing"], experienceLevel: "experienced", credits: ["Manjina Mane (TV serial, supporting)", "Hosa Belaku (short film)", "Kaagada Doni (short film)"], categories: ["feature_film", "web_series", "tv_serial"], availableFrom: "2027-01-01", bio: "Actress, Bharatanatyam dancer and Carnatic vocalist. Four years of theatre in Mangaluru.", media: [
-    { id: "m_k1", ownerId: "art_kavya", kind: "photo", title: "Headshot, front", private: false },
-    { id: "m_k2", ownerId: "art_kavya", kind: "photo", title: "Full length", private: false },
+    { id: "m_k1", ownerId: "art_kavya", kind: "photo", title: "Headshot, front", url: "/demo/kavya-headshot.jpg", private: false },
+    { id: "m_k2", ownerId: "art_kavya", kind: "photo", title: "Full length, saree", url: "/demo/kavya-saree.jpg", private: false },
     { id: "m_k3", ownerId: "art_kavya", kind: "intro_video", title: "Introduction in Kannada", durationSec: 84, private: false },
     { id: "m_k4", ownerId: "art_kavya", kind: "dance", title: "Bharatanatyam, Alarippu", durationSec: 130, private: false },
     { id: "m_k5", ownerId: "art_kavya", kind: "audition", title: "Monologue, Kannada", durationSec: 92, private: true },
@@ -93,12 +93,12 @@ export const demoDiscover: DiscoverPost[] = [
   dp("dp_1", "poster", "prj_neeli", "u_raghav", "2026-12-10", ["u_kavya"]),
   dp("dp_2", "profile", "art_pranav", "u_art_pranav", "2026-12-10", [], true),
   dp("dp_3", "audition", "ch_gowri", "u_raghav", "2026-12-09"),
-  dp("dp_4", "photo", "m_k1", "u_kavya", "2026-12-09", ["u_raghav"]),
+  dp("dp_4", "photo", "m_k1", "u_kavya", "2026-12-11", ["u_raghav"]),
   dp("dp_5", "poster", "prj_kadala", "u_malnad", "2026-12-08"),
   dp("dp_6", "audition", "ch_meera", "u_hampi", "2026-12-08"),
   dp("dp_7", "profile", "art_ishita", "u_art_ishita", "2026-12-07", [], true),
   dp("dp_8", "audition", "ch_asha", "u_malnad", "2026-12-07"),
-  dp("dp_9", "photo", "m_k2", "u_kavya", "2026-12-06"),
+  dp("dp_9", "photo", "m_k2", "u_kavya", "2026-12-10", ["u_raghav"]),
   dp("dp_10", "poster", "prj_bisilu", "u_hampi", "2026-12-05"),
   dp("dp_11", "profile", "art_tara", "u_tara_parent", "2026-12-05", [], true), // a minor: must never show
 ];

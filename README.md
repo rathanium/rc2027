@@ -54,3 +54,7 @@ Then `src/lib/store.ts` (same function signatures) is switched from the in-memor
 ## Stack
 
 Next.js 16 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vitest. Video hosting (Mux or Cloudflare Stream) comes with uploads.
+
+## Demo photo credits
+
+Sample portfolio photos in `public/demo/` are from Unsplash (Unsplash License): `kavya-headshot.jpg` by Danie Franco, `kavya-saree.jpg` by Dibakar Roy. They stand in for the fictional artist "Kavya Shetty" until real uploads are connected.
