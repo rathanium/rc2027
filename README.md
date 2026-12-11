@@ -9,6 +9,11 @@ This is the first working build: the full casting loop runs in **demo mode** wit
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+```
+
+On Windows PowerShell, if `npm` is blocked by the script policy, use `npm.cmd install` and `npm.cmd run dev`. Needs Node.js 20 or newer.
+
+```
 npm test           # matching engine and casting-loop tests
 npm run build
 ```
@@ -48,4 +53,4 @@ Then `src/lib/store.ts` (same function signatures) is switched from the in-memor
 
 ## Stack
 
-Next.js 15 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vitest. Video hosting (Mux or Cloudflare Stream) comes with uploads.
+Next.js 16 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vitest. Video hosting (Mux or Cloudflare Stream) comes with uploads.
