@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #111111;
+  --color-paper: #f5f4f2;
+  --color-card: #ffffff;
+  --color-line: #e4e1dd;
+  --color-muted: #6b655e;
+  --color-gold: #c8a06a;
+  --color-bronze: #9a7440;
+  --color-coral: #ef5b52;
+  --color-heart: #e5283e;
+  --color-charcoal: #1a1918;
+  --font-display: "Rajdhani", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Notification bell: ring, badge pop and a fading pulse when a new notification arrives */
+@keyframes rc-bell-ring {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(16deg); }
+  25% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  55% { transform: rotate(-8deg); }
+  70% { transform: rotate(4deg); }
+  85% { transform: rotate(-2deg); }
+}
+@keyframes rc-badge-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes rc-badge-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.rc-bell-ring { transform-origin: 50% 8%; animation: rc-bell-ring 0.9s ease-in-out; }
+.rc-badge-pop { animation: rc-badge-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.rc-badge-pulse { pointer-events: none; animation: rc-badge-pulse 1.1s ease-out 2; animation-fill-mode: forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-bell-ring, .rc-badge-pop, .rc-badge-pulse { animation: none; }
+  .rc-badge-pulse { display: none; }
+}
+
+/* Discover */
+@keyframes rc-heart-burst {
+  0% { transform: scale(0.2); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  45% { transform: scale(0.95); }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.3) translateY(-30px); opacity: 0; }
+}
+@keyframes rc-toast { 0% { transform: translateY(16px); opacity: 0; } 12%, 88% { transform: none; opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+@keyframes rc-swipe-hint { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-10px); opacity: 1; } }
+.rc-heart-burst { animation: rc-heart-burst 0.9s ease-out forwards; }
+.rc-toast { animation: rc-toast 2.2s ease-out forwards; }
+.rc-swipe-hint { animation: rc-swipe-hint 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-heart-burst, .rc-swipe-hint { animation: none; }
+  .rc-toast { animation: none; }
+}
