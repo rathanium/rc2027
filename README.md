@@ -13,7 +13,7 @@ npm run dev        # http://localhost:3000
 
 On Windows PowerShell, if `npm` is blocked by the script policy, use `npm.cmd install` and `npm.cmd run dev`. Needs Node.js 20 or newer.
 
-```
+```bash
 npm test           # matching engine and casting-loop tests
 npm run build
 ```
