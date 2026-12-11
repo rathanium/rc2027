@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Poster } from "@/components/ui";
 import { PROJECT_TYPE_LABEL, daysLeft, formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/session";
-import { applicationsForCharacter, charactersForProject, getProject, rankTalent } from "@/lib/store";
+import { applicationsForCharacter, charactersForProject, getProject, isOnDiscover, rankTalent } from "@/lib/store";
+import { DiscoverToggle } from "@/components/discover-toggle";
 import { CharacterForm } from "./character-form";
 
-export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ discoverError?: string }> }) {
   const { id } = await params;
+  const { discoverError } = await searchParams;
   const user = await requireUser("filmmaker");
   const p = getProject(id);
   if (!p || p.orgId !== user.orgId) notFound();
@@ -49,6 +51,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section id="discover" className="scroll-mt-16">
+        <h2 className="mb-2 font-display text-2xl font-bold uppercase">Show on Discover</h2>
+        <div className="divide-y divide-line rounded border border-line bg-card px-4">
+          <DiscoverToggle kind="poster" refId={p.id} on={isOnDiscover("poster", p.id)} back={`/studio/projects/${p.id}#discover`} label="Poster release" note="Shows the poster full screen to everyone on Discover." disabled={p.approved ? undefined : "Waiting for approval."} />
+          {roles.map((c) => (
+            <DiscoverToggle key={c.id} kind="audition" refId={c.id} on={isOnDiscover("audition", c.id)} back={`/studio/projects/${p.id}#discover`} label={`Casting call: ${c.name}`} note={`Until the deadline, ${formatDate(c.deadline)}`} disabled={p.approved ? undefined : "Waiting for approval."} />
+          ))}
+        </div>
+        {discoverError && <p role="alert" className="mt-2 text-sm text-coral">{discoverError}</p>}
       </section>
 
       <section>

@@ -47,3 +47,21 @@ body {
   .rc-bell-ring, .rc-badge-pop, .rc-badge-pulse { animation: none; }
   .rc-badge-pulse { display: none; }
 }
+
+/* Discover */
+@keyframes rc-heart-burst {
+  0% { transform: scale(0.2); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  45% { transform: scale(0.95); }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.3) translateY(-30px); opacity: 0; }
+}
+@keyframes rc-toast { 0% { transform: translateY(16px); opacity: 0; } 12%, 88% { transform: none; opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+@keyframes rc-swipe-hint { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-10px); opacity: 1; } }
+.rc-heart-burst { animation: rc-heart-burst 0.9s ease-out forwards; }
+.rc-toast { animation: rc-toast 2.2s ease-out forwards; }
+.rc-swipe-hint { animation: rc-swipe-hint 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-heart-burst, .rc-swipe-hint { animation: none; }
+  .rc-toast { animation: none; }
+}

@@ -3,9 +3,11 @@ import { SectionTitle, btnGhost, btnPrimary, input } from "@/components/ui";
 import { PROJECT_TYPE_LABEL } from "@/lib/format";
 import { ageOn, cmToFeet } from "@/lib/matching";
 import { requireUser } from "@/lib/session";
-import { applicationsForArtist, getArtist } from "@/lib/store";
+import { applicationsForArtist, getArtist, isOnDiscover } from "@/lib/store";
+import { DiscoverToggle } from "@/components/discover-toggle";
 
-export default async function Profile() {
+export default async function Profile({ searchParams }: { searchParams: Promise<{ discoverError?: string }> }) {
+  const { discoverError } = await searchParams;
   const user = await requireUser("artist");
   const a = getArtist(user.artistId!)!;
   const apps = applicationsForArtist(a.id);
@@ -55,6 +57,26 @@ export default async function Profile() {
             ))}
           </ul>
           <p className="mt-2 text-xs text-muted">Photo and video upload arrives with Supabase Storage and the video provider.</p>
+        </section>
+
+        <section id="discover" className="scroll-mt-16">
+          <SectionTitle>Show on Discover</SectionTitle>
+          <div className="divide-y divide-line rounded border border-line bg-card px-4">
+            <DiscoverToggle
+              kind="profile"
+              refId={a.id}
+              on={isOnDiscover("profile", a.id)}
+              back="/artist/profile#discover"
+              label="Spotlight my profile"
+              note="Paid placement. Free while ReelChair is in launch."
+              disabled={a.isMinor ? "Child profiles never appear on Discover." : a.visibility === "hidden" ? "Your profile is hidden. Change Privacy below first." : undefined}
+            />
+            {a.media.filter((m) => m.kind === "photo").map((m) => (
+              <DiscoverToggle key={m.id} kind="photo" refId={m.id} on={isOnDiscover("photo", m.id)} back="/artist/profile#discover" label={m.title} disabled={a.isMinor ? "Child profiles never appear on Discover." : m.private ? "Private photo. Make it public to show it." : undefined} />
+            ))}
+          </div>
+          {discoverError && <p role="alert" className="mt-2 text-sm text-coral">{discoverError}</p>}
+          <p className="mt-2 text-xs text-muted">{a.visibility === "verified_only" ? "Your profile is set to verified filmmakers only, so only they will see these on Discover." : "Anyone on ReelChair can see what you show on Discover."}</p>
         </section>
 
         <section>

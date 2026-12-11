@@ -178,3 +178,20 @@ export interface CastingCall {
   project: Project;
   org: Organisation;
 }
+
+// ---------- Discover ----------
+// Things a user chooses to put on the full-screen Discover feed.
+// photo: an artist's portfolio photo · profile: an artist profile spotlight (a paid
+// placement; free while ReelChair is in launch) · audition: a casting call ·
+// poster: a project's poster release.
+export type DiscoverKind = "photo" | "profile" | "audition" | "poster";
+
+export interface DiscoverPost {
+  id: string;
+  kind: DiscoverKind;
+  refId: string; // media id, artist id, character id or project id
+  postedBy: string; // user id
+  createdAt: string;
+  likes: string[]; // user ids
+  paid?: boolean; // profile spotlight
+}

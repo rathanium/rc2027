@@ -24,7 +24,7 @@ export async function signIn(formData: FormData) {
   const user = store.getUser(uid);
   if (!user) return;
   (await cookies()).set(SESSION_COOKIE, uid, { httpOnly: true, sameSite: "lax", path: "/" });
-  redirect(user.role === "artist" ? "/artist" : user.role === "filmmaker" ? "/studio" : "/admin");
+  redirect(user.role === "admin" ? "/admin" : "/discover");
 }
 
 export async function signOut() {
@@ -146,4 +146,25 @@ export async function markAllRead() {
   if (!user) redirect("/login");
   store.markAllRead(user.id);
   revalidatePath("/", "layout");
+}
+
+// ---------- Discover ----------
+export async function likeDiscoverPost(postId: string): Promise<boolean> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  return store.toggleDiscoverLike(user.id, postId);
+}
+
+export async function setOnDiscover(formData: FormData) {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const kind = str(formData, "kind") as "photo" | "profile" | "audition" | "poster";
+  const back = str(formData, "back") || "/discover";
+  try {
+    store.setOnDiscover(user, kind, str(formData, "refId"), str(formData, "on") === "1");
+  } catch (e) {
+    redirect(back + (back.includes("?") ? "&" : "?") + "discoverError=" + encodeURIComponent((e as Error).message));
+  }
+  revalidatePath("/discover");
+  revalidatePath(back.split("?")[0]);
 }

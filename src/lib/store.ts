@@ -1,9 +1,9 @@
 // Data access. Demo mode keeps everything in memory (resets when the server restarts),
 // so the app runs with no setup. With Supabase keys set, swap these functions for
 // Supabase queries against the schema in supabase/migrations (same signatures).
-import { demoApplications, demoArtists, demoCharacters, demoNotifications, demoOrgs, demoProjects, demoUsers } from "./demo-data";
+import { demoApplications, demoArtists, demoCharacters, demoDiscover, demoNotifications, demoOrgs, demoProjects, demoUsers } from "./demo-data";
 import { matchArtist, rankArtists, validateAppearanceTags } from "./matching";
-import type { Application, ApplicationStatus, ArtistProfile, CastingCall, Character, Notification, Organisation, Project, User } from "./types";
+import type { Application, ApplicationStatus, ArtistProfile, CastingCall, Character, DiscoverKind, DiscoverPost, Notification, Organisation, Project, User } from "./types";
 
 interface DB {
   orgs: Organisation[];
@@ -16,6 +16,7 @@ interface DB {
   saves: Record<string, string[]>; // userId -> characterIds
   follows: Record<string, string[]>; // userId -> orgIds / projectIds
   reports: { id: string; reporterId: string; targetType: string; targetId: string; reason: string; details?: string; createdAt: string }[];
+  discover: DiscoverPost[];
 }
 
 const g = globalThis as unknown as { __reelchairDb?: DB };
@@ -30,7 +31,9 @@ const db: DB = (g.__reelchairDb ??= {
   saves: { u_kavya: ["ch_meera"] },
   follows: { u_kavya: ["org_kaveri"] },
   reports: [],
+  discover: structuredClone(demoDiscover),
 });
+db.discover ??= structuredClone(demoDiscover); // a server started before Discover existed
 
 const id = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 const nowIso = () => new Date().toISOString();
@@ -197,3 +200,107 @@ export function report(reporterId: string, targetType: string, targetId: string,
   db.reports.push({ id: id("rep"), reporterId, targetType, targetId, reason, details, createdAt: nowIso() });
 }
 export const listReports = () => db.reports;
+
+// ---------- Discover ----------
+export const findMedia = (mediaId: string) => {
+  for (const a of db.artists) {
+    const m = a.media.find((x) => x.id === mediaId);
+    if (m) return { artist: a, media: m };
+  }
+  return undefined;
+};
+
+const isVerifiedFilmmaker = (u?: User) => !!u && (u.role === "admin" || (u.role === "filmmaker" && !!u.orgId && !!getOrg(u.orgId)?.verified));
+
+/** Whether a viewer may see an artist on Discover. Minors never appear; hidden profiles never appear. */
+export function artistVisibleOnDiscover(a: ArtistProfile, viewer?: User) {
+  if (a.isMinor || a.visibility === "hidden") return false;
+  return a.visibility === "public" || isVerifiedFilmmaker(viewer) || viewer?.artistId === a.id;
+}
+
+/** Whether a post should show right now (checks again at read time, in case things changed after posting). */
+function postVisible(p: DiscoverPost, viewer?: User): boolean {
+  switch (p.kind) {
+    case "photo": {
+      const f = findMedia(p.refId);
+      return !!f && f.media.kind === "photo" && !f.media.private && artistVisibleOnDiscover(f.artist, viewer);
+    }
+    case "profile": {
+      const a = getArtist(p.refId);
+      return !!a && artistVisibleOnDiscover(a, viewer);
+    }
+    case "audition": {
+      const today = new Date().toISOString().slice(0, 10);
+      const call = getCall(p.refId);
+      return !!call && call.project.approved && call.org.verified && call.character.deadline >= today;
+    }
+    case "poster": {
+      const pr = getProject(p.refId);
+      return !!pr && pr.approved && !!getOrg(pr.orgId)?.verified;
+    }
+  }
+}
+
+/** Newest first; paid profile spotlights are lifted ahead of other posts from the same day. */
+export function listDiscover(viewer?: User): DiscoverPost[] {
+  const day = (p: DiscoverPost) => p.createdAt.slice(0, 10);
+  return db.discover
+    .filter((p) => postVisible(p, viewer))
+    .sort((a, b) => day(b).localeCompare(day(a)) || Number(!!b.paid) - Number(!!a.paid) || b.createdAt.localeCompare(a.createdAt));
+}
+
+export const isOnDiscover = (kind: DiscoverKind, refId: string) => db.discover.some((p) => p.kind === kind && p.refId === refId);
+
+/** Put something on Discover, or take it off. Throws when the user may not post it. */
+export function setOnDiscover(user: User, kind: DiscoverKind, refId: string, on: boolean): DiscoverPost | undefined {
+  const allowed = (() => {
+    switch (kind) {
+      case "photo": {
+        const f = findMedia(refId);
+        if (!f || f.artist.id !== user.artistId) return "You can only post your own photos.";
+        if (f.media.kind !== "photo") return "Only photos can go on Discover.";
+        if (f.media.private) return "Private items cannot go on Discover. Make it public first.";
+        if (f.artist.isMinor) return "Child profiles never appear on Discover.";
+        return "";
+      }
+      case "profile": {
+        const a = getArtist(refId);
+        if (!a || a.id !== user.artistId) return "You can only spotlight your own profile.";
+        if (a.isMinor) return "Child profiles never appear on Discover.";
+        if (a.visibility === "hidden") return "Your profile is hidden. Change your privacy setting first.";
+        return "";
+      }
+      case "audition": {
+        const call = getCall(refId);
+        if (!call || call.org.id !== user.orgId) return "You can only post your own house's roles.";
+        if (!call.project.approved) return "This project is waiting for approval.";
+        return "";
+      }
+      case "poster": {
+        const pr = getProject(refId);
+        if (!pr || pr.orgId !== user.orgId) return "You can only post your own house's posters.";
+        if (!pr.approved) return "This project is waiting for approval.";
+        return "";
+      }
+    }
+  })();
+  if (allowed) throw new Error(allowed);
+  const existing = db.discover.find((p) => p.kind === kind && p.refId === refId);
+  if (!on) {
+    db.discover = db.discover.filter((p) => p !== existing);
+    return undefined;
+  }
+  if (existing) return existing;
+  // Profile spotlights are a paid placement. Payments are off during launch, so they are free for now.
+  const post: DiscoverPost = { id: id("dp"), kind, refId, postedBy: user.id, createdAt: nowIso(), likes: [], ...(kind === "profile" ? { paid: true } : {}) };
+  db.discover.unshift(post);
+  return post;
+}
+
+export function toggleDiscoverLike(userId: string, postId: string): boolean {
+  const p = db.discover.find((x) => x.id === postId);
+  if (!p) return false;
+  const liked = p.likes.includes(userId);
+  p.likes = liked ? p.likes.filter((u) => u !== userId) : [...p.likes, userId];
+  return !liked;
+}

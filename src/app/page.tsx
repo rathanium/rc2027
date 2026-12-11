@@ -4,5 +4,5 @@ import { currentUser } from "@/lib/session";
 export default async function Home() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  redirect(user.role === "artist" ? "/artist" : user.role === "filmmaker" ? "/studio" : "/admin");
+  redirect(user.role === "admin" ? "/admin" : "/discover");
 }

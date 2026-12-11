@@ -19,3 +19,10 @@ export async function requireUser(role: User["role"]): Promise<User> {
   if (user.role !== role && user.role !== "admin") redirect(user.role === "artist" ? "/artist" : "/studio");
   return user;
 }
+
+/** Any signed-in user (Discover is shared by artists, filmmakers and admins). */
+export async function requireAnyUser(): Promise<User> {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  return user;
+}

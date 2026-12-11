@@ -1,5 +1,5 @@
 // Sample data for demo mode (no Supabase keys). All people, houses and projects are fictional.
-import type { Application, ArtistProfile, Character, Notification, Organisation, Project, User } from "./types";
+import type { Application, ArtistProfile, Character, DiscoverPost, Notification, Organisation, Project, User } from "./types";
 
 export const demoOrgs: Organisation[] = [
   { id: "org_kaveri", name: "Kaveri Talkies", nameKn: "ಕಾವೇರಿ ಟಾಕೀಸ್", type: "production_house", city: "Bengaluru", about: "Kannada feature films and web series rooted in Karnataka's landscapes. We cast many first-time actors.", foundedYear: 2011, verified: true, pastProjects: ["Kaagada Doni (2024)", "Manjina Mane (2022)", "Hosa Belaku (2021)"] },
@@ -85,4 +85,20 @@ export const demoNotifications: Notification[] = [
   { id: "n3", userId: "u_kavya", kind: "announcement", text: "Kaveri Talkies announced a new web series: Mallige.", createdAt: t("2026-12-07"), read: true },
   { id: "n4", userId: "u_raghav", kind: "application", text: "Rohan Acharya applied for Surya (95% match).", href: "/studio/applications?character=ch_surya", createdAt: t("2026-12-10"), read: false },
   { id: "n5", userId: "u_raghav", kind: "application", text: "Ishita Murthy applied for Gowri (90% match).", href: "/studio/applications?character=ch_gowri", createdAt: t("2026-12-10"), read: false },
+];
+
+// Discover feed: what users have chosen to show. Demo images are placeholder art.
+const dp = (id: string, kind: DiscoverPost["kind"], refId: string, postedBy: string, day: string, likes: string[] = [], paid = false): DiscoverPost => ({ id, kind, refId, postedBy, createdAt: t(day), likes, ...(paid ? { paid } : {}) });
+export const demoDiscover: DiscoverPost[] = [
+  dp("dp_1", "poster", "prj_neeli", "u_raghav", "2026-12-10", ["u_kavya"]),
+  dp("dp_2", "profile", "art_pranav", "u_art_pranav", "2026-12-10", [], true),
+  dp("dp_3", "audition", "ch_gowri", "u_raghav", "2026-12-09"),
+  dp("dp_4", "photo", "m_k1", "u_kavya", "2026-12-09", ["u_raghav"]),
+  dp("dp_5", "poster", "prj_kadala", "u_malnad", "2026-12-08"),
+  dp("dp_6", "audition", "ch_meera", "u_hampi", "2026-12-08"),
+  dp("dp_7", "profile", "art_ishita", "u_art_ishita", "2026-12-07", [], true),
+  dp("dp_8", "audition", "ch_asha", "u_malnad", "2026-12-07"),
+  dp("dp_9", "photo", "m_k2", "u_kavya", "2026-12-06"),
+  dp("dp_10", "poster", "prj_bisilu", "u_hampi", "2026-12-05"),
+  dp("dp_11", "profile", "art_tara", "u_tara_parent", "2026-12-05", [], true), // a minor: must never show
 ];
