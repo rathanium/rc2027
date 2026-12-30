@@ -69,17 +69,17 @@ export function NotificationBell({ userId, initialCount, href }: { userId: strin
   const shown = anim ? Math.min(anim.shown, count) : count;
 
   return (
-    <Link href={href} aria-label={`Notifications, ${count} unread`} className="relative flex h-11 w-11 items-center justify-center">
+    <Link href={href} aria-label={`Notifications, ${count} unread`} className="relative flex h-11 w-11 items-center justify-center rounded-full">
       <svg key={`bell-${ringKey}`} className={ringKey ? "rc-bell-ring" : undefined} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
         <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z" />
         <path d="M10 20.5a2 2 0 0 0 4 0" />
       </svg>
       {shown > 0 && (
-        <span key={`badge-${ringKey}-${shown}`} aria-hidden className={`absolute right-1.5 top-1.5 min-w-4 rounded-full bg-coral px-1 text-center text-[10px] font-bold leading-4 text-white ${ringKey ? "rc-badge-pop" : ""}`}>
+        <span key={`badge-${ringKey}-${shown}`} aria-hidden className={`absolute right-1.5 top-1.5 min-w-4 rounded-full bg-heart px-1 text-center text-[10px] font-bold leading-4 text-white ${ringKey ? "rc-badge-pop" : ""}`}>
           {shown > 99 ? "99+" : shown}
         </span>
       )}
-      {ringKey > 0 && count > 0 && <span key={`pulse-${ringKey}`} aria-hidden className="rc-badge-pulse absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-coral" />}
+      {ringKey > 0 && count > 0 && <span key={`pulse-${ringKey}`} aria-hidden className="rc-badge-pulse absolute right-1.5 top-1.5 h-4 w-4 rounded-full bg-heart" />}
     </Link>
   );
 }

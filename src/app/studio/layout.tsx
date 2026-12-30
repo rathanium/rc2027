@@ -1,29 +1,34 @@
-import Link from "next/link";
 import { signOut } from "@/app/actions";
+import { BottomNav } from "@/components/bottom-nav";
+import { StudioNav } from "@/components/studio-nav";
+import { Avatar, Logo, Verified } from "@/components/ui";
 import { requireUser } from "@/lib/session";
 import { getOrg, notificationsFor } from "@/lib/store";
-import { StudioNav } from "./nav";
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("filmmaker");
   const org = getOrg(user.orgId!)!;
   const unread = notificationsFor(user.id).filter((n) => !n.read).length;
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-6 bg-black p-4 text-white md:sticky md:top-0 md:h-dvh md:w-60">
-        <div>
-          <Link href="/studio" className="font-display text-2xl font-bold tracking-wide">ReelChair</Link>
-          <p className="text-xs text-white/50">Casting studio</p>
-        </div>
+    <div className="min-h-dvh md:flex">
+      <aside className="hidden shrink-0 flex-col gap-8 border-r border-line bg-card p-5 md:sticky md:top-0 md:flex md:h-dvh md:w-64">
+        <span className="px-2 pt-2"><Logo href="/studio" /></span>
         <StudioNav unread={unread} />
-        <div className="mt-auto hidden border-t border-white/15 pt-4 md:block">
-          <p className="text-sm font-medium">{org.name}</p>
-          <p className="text-xs text-gold">{org.verified ? "✓ Verified production house" : "Verification pending"}</p>
-          <p className="mt-1 text-xs text-white/50">{user.name}</p>
-          <form action={signOut} className="mt-3"><button className="text-xs text-white/60 underline">Sign out</button></form>
+        <div className="mt-auto border-t border-line pt-5">
+          <div className="flex items-center gap-3">
+            <Avatar name={org.name} size={42} />
+            <div className="min-w-0">
+              <p className="flex items-center gap-1 truncate text-sm font-semibold">{org.name}{org.verified && <Verified size={15} />}</p>
+              <p className="text-sm text-muted">{user.name}</p>
+            </div>
+          </div>
+          <form action={signOut}><button className="mt-2 h-10 text-sm font-medium text-muted hover:text-ink hover:underline">Sign out</button></form>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-10">{children}</main>
+      <main className="mx-auto min-h-dvh w-full max-w-xl bg-card pb-28 shadow-card md:mx-0 md:max-w-none md:min-w-0 md:flex-1 md:bg-transparent md:pb-12 md:shadow-none">
+        <div className="mx-auto max-w-6xl md:px-8">{children}</div>
+      </main>
+      <BottomNav role="filmmaker" className="md:hidden" />
     </div>
   );
 }

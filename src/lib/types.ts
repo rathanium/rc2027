@@ -182,7 +182,7 @@ export interface CastingCall {
 // ---------- Discover ----------
 // Things a user chooses to put on the full-screen Discover feed.
 // photo: an artist's portfolio photo · profile: an artist profile spotlight (a paid
-// placement; free while ReelChair is in launch) · audition: a casting call ·
+// placement; free while the app is in launch) · audition: a casting call ·
 // poster: a project's poster release.
 export type DiscoverKind = "photo" | "profile" | "audition" | "poster";
 

@@ -1,37 +1,41 @@
 import Link from "next/link";
 import { CallRow } from "@/components/call-row";
-import { Empty, input } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Empty, PageHead, input } from "@/components/ui";
 import { PROJECT_TYPE_LABEL } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import { recommendedCalls, savedIds } from "@/lib/store";
 import type { ProjectType } from "@/lib/types";
 
-export default async function Discover({ searchParams }: { searchParams: Promise<{ type?: string; q?: string }> }) {
+export const metadata = { title: "Find roles" };
+
+export default async function FindRoles({ searchParams }: { searchParams: Promise<{ type?: string; q?: string }> }) {
   const { type, q } = await searchParams;
   const user = await requireUser("artist");
   const results = recommendedCalls(user.artistId!, { type, q });
   const saved = savedIds(user.id);
   const chip = (t?: string) => `/artist/discover?${new URLSearchParams({ ...(t ? { type: t } : {}), ...(q ? { q } : {}) })}`;
+  const chipClass = (on: boolean) => `flex h-11 shrink-0 items-center rounded-full border px-4 text-[15px] font-medium ${on ? "border-brand bg-brand text-white" : "border-line bg-tint hover:border-[#c3c8ec]"}`;
 
   return (
-    <div>
-      <div className="bg-charcoal px-4 pb-3 pt-3">
-        <form>
-          {type && <input type="hidden" name="type" value={type} />}
-          <label className="sr-only" htmlFor="q">Search</label>
-          <input id="q" name="q" defaultValue={q} placeholder="Search roles, projects, production houses" className={input} />
-        </form>
-        <div className="mt-3 flex gap-2 overflow-x-auto">
-          <Link href={chip()} className={`shrink-0 rounded-full px-3 py-1.5 font-display text-sm font-semibold uppercase ${!type ? "bg-gold text-black" : "text-[#bdb6ae]"}`}>All</Link>
-          {(Object.keys(PROJECT_TYPE_LABEL) as ProjectType[]).map((t) => (
-            <Link key={t} href={chip(t)} className={`shrink-0 rounded-full px-3 py-1.5 font-display text-sm font-semibold uppercase ${type === t ? "bg-gold text-black" : "text-[#bdb6ae]"}`}>
-              {PROJECT_TYPE_LABEL[t]}
-            </Link>
-          ))}
-        </div>
+    <div className="rc-rise px-4 pt-3">
+      <PageHead title="Find roles" back="/artist" />
+      <form role="search" className="relative">
+        {type && <input type="hidden" name="type" value={type} />}
+        <label className="sr-only" htmlFor="q">Search roles, projects or houses</label>
+        <Icon name="search" size={20} className="absolute left-4 top-3.5 text-muted" />
+        <input id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Search roles, projects or houses" className={`${input} pl-12`} />
+      </form>
+      <nav aria-label="Type" className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
+        <Link href={chip()} aria-current={!type ? "true" : undefined} className={chipClass(!type)}>All</Link>
+        {(Object.keys(PROJECT_TYPE_LABEL) as ProjectType[]).map((t) => (
+          <Link key={t} href={chip(t)} aria-current={type === t ? "true" : undefined} className={chipClass(type === t)}>{PROJECT_TYPE_LABEL[t]}</Link>
+        ))}
+      </nav>
+      <p className="my-4 text-sm text-muted">{results.length} open {results.length === 1 ? "role" : "roles"} in Karnataka, best fit first</p>
+      <div className="space-y-2.5">
+        {results.length ? results.map((r) => <CallRow key={r.call.character.id} call={r.call} score={r.match.score} saved={saved.includes(r.call.character.id)} />) : <Empty>No open roles match that search. Try another category or a shorter word.</Empty>}
       </div>
-      <p className="px-4 py-3 text-xs text-muted">{results.length} open roles in Karnataka, best fit first</p>
-      {results.length ? results.map((r) => <CallRow key={r.call.character.id} call={r.call} score={r.match.score} saved={saved.includes(r.call.character.id)} />) : <div className="px-4"><Empty>No roles match that search.</Empty></div>}
     </div>
   );
 }

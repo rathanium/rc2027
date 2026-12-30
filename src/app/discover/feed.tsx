@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { likeDiscoverPost, signOut } from "@/app/actions";
+import { BottomNav } from "@/components/bottom-nav";
+import { Logo } from "@/components/ui";
+import { BRAND } from "@/lib/brand";
 import type { DiscoverCard } from "@/lib/discover";
 import { Slide } from "./slide";
 
@@ -30,7 +33,7 @@ export function DiscoverFeed({
   unread,
 }: {
   cards: DiscoverCard[];
-  user: { name: string; role: string };
+  user: { name: string; role: "artist" | "filmmaker" | "admin" };
   menu: { href: string; label: string }[];
   searchHref: string;
   postHref?: string;
@@ -217,7 +220,7 @@ export function DiscoverFeed({
     if (!card) return;
     const url = `${location.origin}/discover`;
     try {
-      if (navigator.share) await navigator.share({ title: card.title, text: `${card.title} on ReelChair`, url });
+      if (navigator.share) await navigator.share({ title: card.title, text: `${card.title} on ${BRAND}`, url });
       else {
         await navigator.clipboard.writeText(url);
         showToast("Link copied");
@@ -229,11 +232,11 @@ export function DiscoverFeed({
 
   if (!card) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-black p-8 text-center text-white">
-        <p className="font-display text-2xl font-bold uppercase tracking-widest text-gold">Nothing on Discover yet</p>
-        <p className="max-w-xs text-sm text-white/70">Photos, profile spotlights, casting calls and poster releases appear here when people choose to show them.</p>
-        {postHref && <Link href={postHref} className="rounded bg-coral px-5 py-3 font-display font-bold uppercase tracking-wider">Add yours</Link>}
-        <Link href={menu[0]?.href ?? "/"} className="text-sm text-white/70 underline">Go to {menu[0]?.label ?? "home"}</Link>
+      <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-4 bg-card p-8 text-center">
+        <p className="text-2xl font-bold">Nothing on Explore yet</p>
+        <p className="max-w-xs text-muted">Photos, profile spotlights, casting calls and poster releases appear here when people choose to show them.</p>
+        {postHref && <Link href={postHref} className="rounded-full bg-brand px-6 py-3 font-semibold text-white">Add yours</Link>}
+        <Link href={menu[0]?.href ?? "/"} className="text-sm text-brand underline">Go to {menu[0]?.label ?? "home"}</Link>
       </div>
     );
   }
@@ -242,10 +245,10 @@ export function DiscoverFeed({
   const angle = flip ? flip.p * 180 : 0;
 
   return (
-    <div className="fixed inset-0 bg-black text-white">
+    <div className="fixed inset-0 bg-page text-white">
       <div
         ref={stage}
-        className="relative mx-auto h-full max-w-xl touch-none select-none overflow-hidden [perspective:2400px]"
+        className={`relative mx-auto max-w-xl bg-black ${user.role === "admin" ? "h-full" : "h-[calc(100%-4rem-env(safe-area-inset-bottom))]"} touch-none select-none overflow-hidden [perspective:2400px]`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -255,7 +258,7 @@ export function DiscoverFeed({
         }}
         onWheel={onWheel}
         aria-roledescription="carousel"
-        aria-label="Discover"
+        aria-label="Explore"
       >
         {!flip ? (
           <div className="absolute inset-0" aria-live="polite">
@@ -274,9 +277,9 @@ export function DiscoverFeed({
         <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-1 bg-gradient-to-b from-black/55 to-transparent px-2 pb-6 pt-2">
           <button onClick={() => setMenuOpen(true)} aria-label="Menu" className="relative flex h-11 w-11 items-center justify-center">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h11M4 17h7" /></svg>
-            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-coral" aria-hidden />}
+            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-heart" aria-hidden />}
           </button>
-          <span className="flex-1 font-display text-lg font-bold uppercase tracking-[0.2em] text-white/90">Discover</span>
+          <span className="flex-1 text-xl font-bold">Explore</span>
           <Link href={searchHref} aria-label="Search" className="flex h-11 w-11 items-center justify-center">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><circle cx="10" cy="10" r="6.5" /><path d="M15 15l6 6" /></svg>
           </Link>
@@ -299,12 +302,12 @@ export function DiscoverFeed({
               className="flex items-center gap-2 transition-all duration-300"
               style={{ opacity: railOpen ? 1 : 0, transform: railOpen ? "translateX(0)" : "translateX(24px)", transitionDelay: railOpen ? `${i * 50}ms` : "0ms" }}
             >
-              <span className="rounded-sm bg-white px-2 py-0.5 text-xs font-medium text-black shadow">{a.label}</span>
+              <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-ink shadow">{a.label}</span>
               <span className="flex flex-col items-center">
-                <span className={`flex h-9 w-9 items-center justify-center rounded-full backdrop-blur ${a.active ? "bg-heart text-white" : "bg-black/45 text-white"}`}>
+                <span className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur ${a.active ? "bg-heart text-white" : "bg-black/45 text-white"}`}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill={a.active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{a.icon}</svg>
                 </span>
-                {a.count !== undefined && <span className="mt-0.5 text-[10px] text-white/85">{a.count}</span>}
+                {a.count !== undefined && <span className="mt-0.5 text-xs text-white/90">{a.count}</span>}
               </span>
             </button>
           ))}
@@ -312,7 +315,7 @@ export function DiscoverFeed({
             <Link
               href={card.link.href}
               tabIndex={railOpen ? 0 : -1}
-              className="rounded bg-coral px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white shadow transition-all duration-300"
+              className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow transition-all duration-300"
               style={{ opacity: railOpen ? 1 : 0, transform: railOpen ? "translateX(0)" : "translateX(24px)", transitionDelay: railOpen ? "150ms" : "0ms" }}
             >
               {card.link.label}
@@ -329,7 +332,7 @@ export function DiscoverFeed({
 
         {/* hint on first card */}
         {index === 0 && !flip && cards.length > 1 && (
-          <div className="rc-swipe-hint pointer-events-none absolute inset-x-0 bottom-28 z-10 flex flex-col items-center text-xs uppercase tracking-[0.25em] text-white/70" aria-hidden>
+          <div className="rc-swipe-hint pointer-events-none absolute inset-x-0 bottom-28 z-10 flex flex-col items-center text-sm font-medium text-white/85" aria-hidden>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 15l6-6 6 6" /></svg>
             Swipe up
           </div>
@@ -338,7 +341,7 @@ export function DiscoverFeed({
         {/* toast */}
         {toast && (
           <div key={toast.key} role="status" className="rc-toast absolute inset-x-0 bottom-8 z-30 flex justify-center px-6">
-            <span className="rounded-full bg-[#2d2c2b]/95 px-5 py-2.5 text-sm text-white shadow-lg">{toast.text}</span>
+            <span className="rounded-full bg-ink/95 px-5 py-2.5 text-sm text-white shadow-lg">{toast.text}</span>
           </div>
         )}
 
@@ -349,46 +352,46 @@ export function DiscoverFeed({
           aria-modal="true"
           aria-label={`${card.title} details`}
           aria-hidden={!sheetOpen}
-          className={`absolute inset-x-0 bottom-0 z-40 max-h-[75%] overflow-y-auto rounded-t-2xl bg-paper p-5 pb-8 text-ink shadow-2xl transition-transform duration-300 ease-out ${sheetOpen ? "translate-y-0" : "translate-y-full"}`}
+          className={`absolute inset-x-0 bottom-0 z-40 max-h-[75%] overflow-y-auto rounded-t-3xl bg-card p-5 pb-8 text-ink shadow-2xl transition-transform duration-300 ease-out ${sheetOpen ? "translate-y-0" : "translate-y-full"}`}
         >
           <div className="mx-auto mb-4 h-1 w-10 rounded bg-line" />
-          {card.badge && <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-coral">{card.badge}</p>}
-          <h2 className="font-display text-2xl font-bold uppercase leading-tight">{card.title}</h2>
+          {card.badge && <p className="mb-1.5 inline-block rounded-full bg-lilac px-3 py-1 text-sm font-semibold text-[#4a22b8]">{card.badge}</p>}
+          <h2 className="text-2xl font-bold leading-tight">{card.title}</h2>
           {card.titleKn && <p className="text-muted">{card.titleKn}</p>}
           <p className="mt-1 text-sm text-muted">{card.label}</p>
-          {card.fit !== undefined && <p className="mt-2 inline-block rounded bg-coral px-2 py-0.5 font-display text-sm font-bold text-white">{card.fit}% fit for you</p>}
+          {card.fit !== undefined && <p className="mt-2 font-semibold text-brand">{card.fit}% fit for you</p>}
           {card.description && <p className="mt-3 text-[15px] leading-relaxed">{card.description}</p>}
           <dl className="mt-4 divide-y divide-line border-y border-line">
             {card.facts.map((f) => (
-              <div key={f.label} className="flex gap-4 py-2.5 text-sm">
-                <dt className="w-24 shrink-0 font-display font-bold uppercase tracking-wider text-muted">{f.label}</dt>
+              <div key={f.label} className="flex gap-4 py-3 text-[15px]">
+                <dt className="w-24 shrink-0 text-muted">{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
             ))}
           </dl>
           <div className="mt-5 flex gap-2">
-            {card.link && <Link href={card.link.href} className="flex-1 rounded bg-coral py-3 text-center font-display font-bold uppercase tracking-wider text-white">{card.link.label}</Link>}
-            <button onClick={() => setSheetOpen(false)} tabIndex={sheetOpen ? 0 : -1} className="flex-1 rounded border border-line py-3 font-display font-bold uppercase tracking-wider">Close</button>
+            {card.link && <Link href={card.link.href} className="flex-1 rounded-full bg-brand py-3 text-center font-semibold text-white">{card.link.label}</Link>}
+            <button onClick={() => setSheetOpen(false)} tabIndex={sheetOpen ? 0 : -1} className="flex-1 rounded-full bg-tint py-3 font-semibold">Close</button>
           </div>
         </section>
 
         {/* menu drawer */}
         <div className={`absolute inset-0 z-40 bg-black/50 transition-opacity duration-300 ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setMenuOpen(false)} aria-hidden={!menuOpen} />
-        <nav aria-label="Menu" aria-hidden={!menuOpen} className={`absolute inset-y-0 left-0 z-50 flex w-72 max-w-[80%] flex-col bg-[#fbf7f6] text-ink shadow-2xl transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-          <div className="bg-black px-5 pb-5 pt-8 text-white">
-            <p className="font-display text-2xl font-bold tracking-wide">ReelChair</p>
-            <p className="mt-1 text-sm text-white/70">{user.name}</p>
+        <nav aria-label="Menu" aria-hidden={!menuOpen} className={`absolute inset-y-0 left-0 z-50 flex w-72 max-w-[80%] flex-col bg-card text-ink shadow-2xl transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="mb-2 bg-gradient-to-br from-lilac to-sky px-5 pb-5 pt-8">
+            <Logo />
+            <p className="mt-1.5 text-sm">{user.name}</p>
           </div>
-          <Link href="/discover" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1} className="border-b border-line px-5 py-3.5 font-display font-bold uppercase tracking-wider text-coral">Discover</Link>
+          <Link href="/discover" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1} className="mx-2 rounded-2xl bg-sky px-4 py-3 font-semibold text-brand-dark">Explore</Link>
           {menu.map((m) => (
-            <Link key={m.href} href={m.href} tabIndex={menuOpen ? 0 : -1} className="flex items-center justify-between border-b border-line px-5 py-3.5 font-display font-bold uppercase tracking-wider">
+            <Link key={m.href} href={m.href} tabIndex={menuOpen ? 0 : -1} className="flex items-center justify-between mx-2 rounded-2xl px-4 py-3 font-semibold hover:bg-tint">
               {m.label}
-              {m.label === "Activity" && unread > 0 && <span className="rounded-full bg-coral px-1.5 text-xs text-white">{unread}</span>}
+              {m.label === "Activity" && unread > 0 && <span className="rounded-full bg-heart px-2 text-xs font-bold leading-5 text-white">{unread}</span>}
             </Link>
           ))}
           {postHref && (
-            <Link href={postHref} tabIndex={menuOpen ? 0 : -1} className="border-b border-line px-5 py-3.5 font-display font-bold uppercase tracking-wider text-bronze">
-              Show yours on Discover
+            <Link href={postHref} tabIndex={menuOpen ? 0 : -1} className="mx-2 rounded-2xl px-4 py-3 font-semibold text-brand hover:bg-tint">
+              Show yours on Explore
             </Link>
           )}
           <form action={signOut} className="mt-auto p-5">
@@ -396,6 +399,7 @@ export function DiscoverFeed({
           </form>
         </nav>
       </div>
+      {user.role !== "admin" && <BottomNav role={user.role} />}
     </div>
   );
 }

@@ -1,13 +1,16 @@
 import { createProject } from "@/app/actions";
-import { btnPrimary, input, label } from "@/components/ui";
+import { PageHead, btnPrimary, input, label } from "@/components/ui";
+import { BRAND } from "@/lib/brand";
 import { PROJECT_TYPE_LABEL } from "@/lib/format";
 import type { ProjectType } from "@/lib/types";
 
+export const metadata = { title: "Announce a project" };
+
 export default function NewProject() {
   return (
-    <div className="max-w-2xl space-y-6">
-      <h1 className="font-display text-4xl font-bold uppercase">Announce a project</h1>
-      <form action={createProject} className="grid gap-4 rounded border border-line bg-card p-5 sm:grid-cols-2">
+    <div className="rc-rise max-w-3xl px-4 pt-3 md:px-0 md:pt-8">
+      <PageHead title="Announce a project" back="/studio/projects" />
+      <form action={createProject} className="grid gap-5 sm:grid-cols-2 md:rounded-3xl md:border md:border-line md:bg-card md:p-7 md:shadow-card">
         <div><label className={label} htmlFor="title">Title</label><input id="title" name="title" required className={input} /></div>
         <div><label className={label} htmlFor="titleKn">Title in Kannada</label><input id="titleKn" name="titleKn" className={input} /></div>
         <div>
@@ -22,9 +25,9 @@ export default function NewProject() {
         <div><label className={label} htmlFor="shootStart">Shoot starts</label><input id="shootStart" name="shootStart" type="date" className={input} /></div>
         <div><label className={label} htmlFor="shootEnd">Shoot ends</label><input id="shootEnd" name="shootEnd" type="date" className={input} /></div>
         <div className="sm:col-span-2"><label className={label} htmlFor="locations">Locations (comma separated)</label><input id="locations" name="locations" placeholder="Mysuru, Sakleshpur" className={input} /></div>
-        <div className="sm:col-span-2"><label className={label} htmlFor="description">Description</label><textarea id="description" name="description" rows={4} className={`${input} h-auto py-2`} /></div>
-        <p className="text-xs text-muted sm:col-span-2">Poster upload comes with storage. New projects are reviewed by the ReelChair team before artists see them.</p>
-        <div className="sm:col-span-2"><button className={btnPrimary}>Create project</button></div>
+        <div className="sm:col-span-2"><label className={label} htmlFor="description">Description</label><textarea id="description" name="description" rows={4} className={`${input} h-auto py-3`} /></div>
+        <p className="text-sm text-muted sm:col-span-2">Poster upload comes with storage. New projects are reviewed by the {BRAND} team before artists see them.</p>
+        <div className="sm:col-span-2"><button className={`${btnPrimary} w-full sm:w-auto`}>Create project</button></div>
       </form>
     </div>
   );

@@ -3,7 +3,7 @@ import { discoverFeed } from "@/lib/discover";
 import { notificationsFor } from "@/lib/store";
 import { DiscoverFeed } from "./feed";
 
-export const metadata = { title: "Discover · ReelChair" };
+export const metadata = { title: "Explore" };
 
 const MENU = {
   artist: [
@@ -14,10 +14,11 @@ const MENU = {
     { href: "/artist/profile", label: "Profile" },
   ],
   filmmaker: [
-    { href: "/studio", label: "Dashboard" },
-    { href: "/studio/talent", label: "Discover talent" },
+    { href: "/studio", label: "Home" },
+    { href: "/studio/talent", label: "Find talent" },
     { href: "/studio/projects", label: "Projects" },
     { href: "/studio/applications", label: "Applications" },
+    { href: "/studio/activity", label: "Activity" },
     { href: "/studio/profile", label: "Profile" },
   ],
   admin: [{ href: "/admin", label: "Admin" }],
