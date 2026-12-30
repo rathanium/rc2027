@@ -1,24 +1,50 @@
 @import "tailwindcss";
 
+/* Light blue and violet look. Every colour in the app comes from these tokens. */
 @theme {
-  --color-ink: #111111;
-  --color-paper: #f5f4f2;
+  --color-ink: #0d0d3a;
+  --color-muted: #5a5d85;
+  --color-page: #eceeff;
   --color-card: #ffffff;
-  --color-line: #e4e1dd;
-  --color-muted: #6b655e;
-  --color-gold: #c8a06a;
-  --color-bronze: #9a7440;
-  --color-coral: #ef5b52;
-  --color-heart: #e5283e;
-  --color-charcoal: #1a1918;
-  --font-display: "Rajdhani", "Arial Narrow", system-ui, sans-serif;
-  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-tint: #f0f1ff;
+  --color-line: #e0e3f7;
+  --color-brand: #0b4dff;
+  --color-brand-dark: #0a3fd1;
+  --color-violet: #7a4dff;
+  --color-lilac: #ece4ff;
+  --color-star: #ffb020;
+  --color-peach: #ffeedd;
+  --color-sky: #ddeeff;
+  --color-ok: #0fae53;
+  --color-heart: #f0295a;
+  --color-danger: #c22340;
+  --color-danger-soft: #ffe9ee;
+  --font-sans: var(--font-inter-tight), "Noto Sans Kannada", "Nirmala UI", "Kannada Sangam MN", system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(24 28 98 / 0.05), 0 6px 20px rgb(24 28 98 / 0.07);
+  --shadow-float: 0 10px 40px rgb(24 28 98 / 0.22);
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+summary::-webkit-details-marker { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Page content settles in; confetti falls once after an application is sent */
+@keyframes rc-rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rc-check { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes rc-confetti { 0% { transform: translate(var(--fx), var(--fy)) scale(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--r)); opacity: 1; } }
+.rc-rise { animation: rc-rise 0.35s ease-out both; }
+.rc-check { animation: rc-check 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.rc-confetti { transform: rotate(var(--r)); animation: rc-confetti 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) 0.15s both; }
+@media (prefers-reduced-motion: reduce) {
+  .rc-rise, .rc-check, .rc-confetti { animation: none; }
 }
 
 /* Notification bell: ring, badge pop and a fading pulse when a new notification arrives */

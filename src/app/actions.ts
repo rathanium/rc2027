@@ -17,6 +17,11 @@ const list = (f: FormData, k: string) =>
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+/** Adds a query parameter to a path, keeping any #section at the end. */
+const withParam = (path: string, param: string) => {
+  const [base, hash] = path.split("#");
+  return base + (base.includes("?") ? "&" : "?") + param + (hash ? `#${hash}` : "");
+};
 const feetToCm = (v: number | undefined) => (v == null ? undefined : Math.round(v * 30.48 * 10) / 10);
 
 export async function signIn(formData: FormData) {
@@ -36,9 +41,9 @@ export async function applyToRole(formData: FormData) {
   const user = await requireUser("artist");
   const characterId = str(formData, "characterId");
   const mediaIds = formData.getAll("mediaIds").map(String);
-  store.apply(characterId, user.artistId!, mediaIds, str(formData, "note") || undefined);
+  const app = store.apply(characterId, user.artistId!, mediaIds, str(formData, "note") || undefined);
   revalidatePath("/artist", "layout");
-  redirect(`/artist/calls/${characterId}?applied=1`);
+  redirect(`/artist/auditions/${app.id}?sent=1`);
 }
 
 export async function toggleSave(formData: FormData) {
@@ -46,6 +51,13 @@ export async function toggleSave(formData: FormData) {
   if (!user) redirect("/login");
   store.toggleSave(user.id, str(formData, "characterId"));
   revalidatePath("/artist", "layout");
+}
+
+export async function toggleShortlistArtist(formData: FormData) {
+  const user = await requireUser("filmmaker");
+  const artistId = str(formData, "artistId");
+  if (store.listTalent(store.getOrg(user.orgId!)).some((a) => a.id === artistId)) store.toggleShortlistArtist(user.id, artistId);
+  revalidatePath("/studio", "layout");
 }
 
 export async function toggleFollow(formData: FormData) {
@@ -138,7 +150,7 @@ export async function reportItem(formData: FormData) {
   if (!user) redirect("/login");
   store.report(user.id, str(formData, "targetType"), str(formData, "targetId"), str(formData, "reason"), str(formData, "details") || undefined);
   const back = str(formData, "back") || "/";
-  redirect(back + (back.includes("?") ? "&" : "?") + "reported=1");
+  redirect(withParam(back, "reported=1"));
 }
 
 export async function markAllRead() {
@@ -163,8 +175,8 @@ export async function setOnDiscover(formData: FormData) {
   try {
     store.setOnDiscover(user, kind, str(formData, "refId"), str(formData, "on") === "1");
   } catch (e) {
-    redirect(back + (back.includes("?") ? "&" : "?") + "discoverError=" + encodeURIComponent((e as Error).message));
+    redirect(withParam(back, "discoverError=" + encodeURIComponent((e as Error).message)));
   }
   revalidatePath("/discover");
-  revalidatePath(back.split("?")[0]);
+  revalidatePath(back.split(/[?#]/)[0]);
 }

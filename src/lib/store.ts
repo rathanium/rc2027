@@ -14,6 +14,7 @@ interface DB {
   notifications: Notification[];
   users: User[];
   saves: Record<string, string[]>; // userId -> characterIds
+  shortlists: Record<string, string[]>; // filmmaker userId -> artistIds
   follows: Record<string, string[]>; // userId -> orgIds / projectIds
   reports: { id: string; reporterId: string; targetType: string; targetId: string; reason: string; details?: string; createdAt: string }[];
   discover: DiscoverPost[];
@@ -29,11 +30,13 @@ const db: DB = (g.__reelchairDb ??= {
   notifications: structuredClone(demoNotifications),
   users: structuredClone(demoUsers),
   saves: { u_kavya: ["ch_meera"] },
+  shortlists: {},
   follows: { u_kavya: ["org_kaveri"] },
   reports: [],
   discover: structuredClone(demoDiscover),
 });
 db.discover ??= structuredClone(demoDiscover); // a server started before Discover existed
+db.shortlists ??= {};
 
 const id = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 const nowIso = () => new Date().toISOString();
@@ -86,7 +89,17 @@ export function rankTalent(characterId: string) {
   return rankArtists(c, db.artists.filter((a) => a.visibility !== "hidden"));
 }
 
+/** Artists a verified house may browse. Hidden and child profiles are never listed. */
+export const listTalent = (org?: Organisation) =>
+  db.artists.filter((a) => !a.isMinor && a.visibility !== "hidden" && (a.visibility === "public" || !!org?.verified));
+
 // ---------- saves & follows ----------
+export const shortlistedArtistIds = (userId: string) => db.shortlists[userId] ?? [];
+/** A filmmaker's private list of interesting artists, not tied to a role. The artist is not notified. */
+export function toggleShortlistArtist(userId: string, artistId: string) {
+  const s = shortlistedArtistIds(userId);
+  db.shortlists[userId] = s.includes(artistId) ? s.filter((x) => x !== artistId) : [...s, artistId];
+}
 export const savedIds = (userId: string) => db.saves[userId] ?? [];
 export function toggleSave(userId: string, characterId: string) {
   const s = savedIds(userId);
@@ -99,6 +112,8 @@ export function toggleFollow(userId: string, targetId: string) {
 }
 
 // ---------- applications ----------
+export const getApplication = (appId: string) => db.applications.find((a) => a.id === appId);
+
 export const applicationsForArtist = (artistId: string) =>
   db.applications.filter((a) => a.artistId === artistId).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 

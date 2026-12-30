@@ -2,7 +2,7 @@
 
 Talent discovery and casting for the Kannada entertainment industry. Artists build portfolios and apply to auditions; verified production houses post roles and get ranked, explainable matches.
 
-This is the first working build: the full casting loop runs in **demo mode** with sample data (all people, houses and projects are fictional). UI polish comes later.
+This is the first working build: the full casting loop runs in **demo mode** with sample data (all people, houses and projects are fictional). The look follows Devru's December 2026 mockup: light, blue and violet, phone first, with a side menu on wide screens.
 
 ## Run it
 
@@ -20,11 +20,13 @@ npm run build
 
 Open `/login` and pick a sample account: artist (Kavya Shetty), filmmaker (Raghav Iyengar, Kaveri Talkies) or admin. Demo data lives in memory and resets when the server restarts.
 
+The app's public name lives in `src/lib/brand.ts`; colours, font and shadows live at the top of `src/app/globals.css`. Sample dates move forward with the calendar, so the demo always has open roles.
+
 ## What works
 
 **Artist:** Home (recommended roles, closing soon, new projects, houses to follow, categories) · Discover (search, category filter, ranked by fit) · Role page (requirements, "your fit" breakdown, apply with chosen portfolio items, save, report) · Auditions (applied / invited / saved with progress) · Activity · Profile (details, portfolio, privacy settings).
 
-**Filmmaker:** Dashboard · Discover Talent (every artist ranked for a role, matched and unmatched requirements, minimum-fit filter, shortlist, invite) · Projects (announce a project, add roles with full requirements) · Applications board (shortlist, invite, audition rounds, select, "not now") · artist profile with match breakdown · house profile.
+**Filmmaker:** Home (search, best fits for your roles, latest applications) · Find talent (search every artist by name, age, gender, height, location, skills, appearance, experience and availability; pick a role to rank by fit with matched and unmatched requirements, shortlist, invite; save artists)  · Projects (announce a project, add roles with full requirements) · Applications board (shortlist, invite, audition rounds, select, "not now") · artist profile with match breakdown · house profile.
 
 **Admin:** houses and reports (read-only for now).
 
@@ -55,6 +57,8 @@ Then `src/lib/store.ts` (same function signatures) is switched from the in-memor
 
 Next.js 16 (App Router, server actions) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Vitest. Video hosting (Mux or Cloudflare Stream) comes with uploads.
 
-## Demo photo credits
+## Credits
+
+Font: Inter Tight (SIL Open Font License, see `src/app/fonts/`). Scenes, clapperboards and portrait silhouettes are drawn in code (`src/components/art.tsx`).
 
 Sample portfolio photos in `public/demo/` are from Unsplash (Unsplash License): `kavya-headshot.jpg` by Danie Franco, `kavya-saree.jpg` by Dibakar Roy. They stand in for the fictional artist "Kavya Shetty" until real uploads are connected.

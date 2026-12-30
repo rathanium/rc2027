@@ -1,114 +1,125 @@
 import Link from "next/link";
 import { inviteArtist, setStatus } from "@/app/actions";
-import { Avatar, Empty, MatchBreakdown, btnGhost, btnPrimary } from "@/components/ui";
+import { ArtistCard } from "@/components/artist-card";
+import { ArtistPhoto, publicPhoto } from "@/components/art";
+import { Icon } from "@/components/icons";
+import { Empty, MatchBreakdown, PageHead, btnSmall, card } from "@/components/ui";
 import { STATUS_LABEL } from "@/lib/format";
 import { ageOn, cmToFeet } from "@/lib/matching";
 import { requireUser } from "@/lib/session";
-import { applicationsForCharacter, charactersForProject, getCharacter, getProject, projectsForOrg, rankTalent } from "@/lib/store";
+import { applicationsForCharacter, charactersForProject, getOrg, listTalent, projectsForOrg, rankTalent, shortlistedArtistIds } from "@/lib/store";
+import { FILTER_KEYS, matchesFilters, talentTitles, toRow, type TalentFilters } from "@/lib/talent-search";
+import { TalentFilterForm } from "./filters";
 
-export default async function Talent({ searchParams }: { searchParams: Promise<{ character?: string; min?: string; city?: string }> }) {
-  const sp = await searchParams;
+export const metadata = { title: "Find talent" };
+
+const DONE = ["shortlisted", "invited", "audition", "selected"];
+
+export default async function Talent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const raw = await searchParams;
+  const sp: Record<string, string | undefined> = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
   const user = await requireUser("filmmaker");
-  const roles = projectsForOrg(user.orgId!).flatMap((p) => charactersForProject(p.id).map((c) => ({ c, p })));
-  const characterId = sp.character ?? roles[0]?.c.id;
-  const c = characterId ? getCharacter(characterId) : undefined;
-  if (!c) return <Empty>Create a project and a role first, then matching artists appear here.</Empty>;
-  const p = getProject(c.projectId)!;
-  const min = Number(sp.min ?? 0);
-  const ranked = rankTalent(c.id);
-  const shown = ranked.filter((r) => r.match.score >= min && (!sp.city || r.artist.city.toLowerCase() === sp.city.toLowerCase()));
-  const apps = applicationsForCharacter(c.id);
-  const q = (o: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries({ character: c.id, min: sp.min, city: sp.city, ...o }).filter(([, v]) => v) as [string, string][]).toString();
+  const org = getOrg(user.orgId!)!;
+  const saved = shortlistedArtistIds(user.id);
+  const talent = listTalent(org);
+  const rows = new Map(talent.map((a) => [a.id, toRow(a, saved.includes(a.id))]));
+  const filters: TalentFilters = Object.fromEntries(FILTER_KEYS.map((k) => [k, sp[k]]).filter(([, v]) => v));
 
-  const reqs: [string, string | undefined][] = [
-    ["Gender", c.gender && c.gender !== "any" ? c.gender : undefined],
-    ["Age", c.ageMin != null || c.ageMax != null ? `${c.ageMin ?? "any"} to ${c.ageMax ?? "any"}` : undefined],
-    ["Height", c.heightMinCm ? `${cmToFeet(c.heightMinCm)} to ${c.heightMaxCm ? cmToFeet(c.heightMaxCm) : "any"}` : undefined],
-    ["Body type", c.bodyTypes.join(", ") || undefined],
-    ["Appearance", c.appearanceTags.join(", ") || undefined],
-    ["Languages", c.languages.join(", ") || undefined],
-    ["Skills", c.skills.join(", ") || undefined],
-    ["Experience", c.experiencePref === "either" ? "Fresher or experienced" : c.experiencePref],
-    ["Location", c.shootCity ? `${c.shootCity} or willing to travel` : undefined],
-  ];
+  const roles = projectsForOrg(user.orgId!).flatMap((p) => charactersForProject(p.id).map((c) => ({ c, p })));
+  const role = roles.find(({ c }) => c.id === sp.character);
+  const min = Number(sp.min) || 0;
+  // Ranked by fit per role. A child role also lists guardian-managed child profiles.
+  const rankedByRole = new Map(roles.map(({ c }) => [c.id, rankTalent(c.id).filter((r) => rows.has(r.artist.id) || r.artist.isMinor)]));
+  for (const r of [...rankedByRole.values()].flat()) if (!rows.has(r.artist.id)) rows.set(r.artist.id, toRow(r.artist, false));
+  const ranked = role ? rankedByRole.get(role.c.id)! : [];
+  const shown = ranked.filter((r) => r.match.score >= min && matchesFilters(rows.get(r.artist.id)!, filters));
+  const plain = role ? [] : talent.filter((a) => matchesFilters(rows.get(a.id)!, filters)).sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const apps = role ? applicationsForCharacter(role.c.id) : [];
+  const searched = Object.keys(sp).length > 0;
+  const total = role ? shown.length : plain.length;
+  const withMin = (m: string) => {
+    const p = new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => !!e[1] && e[0] !== "min"));
+    if (m !== "0") p.set("min", m);
+    return `/studio/talent?${p}`;
+  };
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <div>
-        <p className="font-display text-sm font-semibold uppercase tracking-widest text-bronze">{p.title}</p>
-        <h1 className="font-display text-4xl font-bold uppercase">Discover talent for {c.name}</h1>
-        <form className="mt-3">
-          <label className="text-sm text-muted" htmlFor="character">Role </label>
-          <select id="character" name="character" defaultValue={c.id} className="h-10 rounded border border-line bg-card px-2 text-sm">
-            {roles.map(({ c: r, p: rp }) => <option key={r.id} value={r.id}>{rp.title}: {r.name}</option>)}
-          </select>
-          <button className="ml-2 text-sm text-bronze underline">Show</button>
-        </form>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className="h-fit space-y-4 rounded border border-line bg-card p-4">
-          <h2 className="text-sm font-semibold">Requirements</h2>
-          <dl className="space-y-2 text-sm">
-            {reqs.filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-3 border-b border-line pb-2"><dt className="text-muted">{k}</dt><dd className="text-right capitalize">{v}</dd></div>
-            ))}
-          </dl>
-          <div>
-            <p className="mb-1 text-xs uppercase text-muted">Minimum fit</p>
-            <div className="flex gap-1">
-              {["0", "80", "90"].map((m) => (
-                <Link key={m} href={q({ min: m === "0" ? undefined : m })} className={`flex-1 rounded-full py-1.5 text-center text-sm ${String(min) === m ? "bg-black text-gold" : "border border-line"}`}>{m === "0" ? "All" : `${m}%+`}</Link>
-              ))}
-            </div>
-          </div>
-          <p className="text-xs leading-relaxed text-muted">Fit ranks and explains; you decide. Nobody is hidden or rejected automatically. Complexion is never a requirement or a filter.</p>
+    <div className="rc-rise px-4 pt-3 md:px-0 md:pt-8">
+      <PageHead title="Find talent" back="/studio" />
+      <div className="lg:grid lg:grid-cols-[21rem_1fr] lg:items-start lg:gap-8">
+        <aside className="lg:rounded-3xl lg:border lg:border-line lg:bg-card lg:p-5 lg:shadow-card">
+          <TalentFilterForm
+            key={JSON.stringify(sp)}
+            rows={[...rows.values()]}
+            initial={filters}
+            roles={roles.map(({ c, p }) => ({ id: c.id, label: `${c.name} (${p.title})`, artistIds: rankedByRole.get(c.id)!.map((r) => r.artist.id) }))}
+            character={role?.c.id}
+            min={sp.min}
+            searched={searched}
+          />
+          <p className="mt-4 hidden text-sm text-muted lg:block">Fit ranks and explains; you decide. Nobody is rejected automatically, and complexion is never a filter.</p>
         </aside>
 
-        <section className="space-y-3">
-          <p className="text-sm text-muted">{shown.length} of {ranked.length} artists shown, best match first</p>
-          {shown.map(({ artist: a, match }) => {
-            const app = apps.find((x) => x.artistId === a.id);
-            return (
-              <article key={a.id} className={`flex flex-wrap gap-4 rounded border bg-card p-4 ${app && app.status !== "applied" && app.status !== "viewed" ? "border-coral" : "border-line"}`}>
-                <Avatar name={a.displayName} size={72} />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <Link href={`/studio/artists/${a.id}?character=${c.id}`} className="font-display text-2xl font-bold uppercase leading-tight hover:underline">{a.displayName}</Link>
-                      <p className="text-sm text-muted">{ageOn(a.dateOfBirth)} · {cmToFeet(a.heightCm)} · {a.city}{a.willingToTravel ? ", will travel" : ""} · {a.experienceLevel}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-display text-4xl font-bold leading-none text-coral">{match.score}%</p>
-                      <p className="text-xs text-muted">match</p>
+        <section aria-label="Results" className={`mt-6 lg:mt-0 lg:block ${searched ? "" : "hidden"}`}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">{total} {total === 1 ? "artist" : "artists"}</h2>
+              {role && <p className="text-sm text-muted">Best fit first for <Link href={`/studio/projects/${role.p.id}`} className="font-semibold text-brand hover:underline">{role.c.name}</Link></p>}
+            </div>
+            {role && (
+              <nav aria-label="Minimum fit" className="flex rounded-full bg-tint p-1 md:bg-card">
+                {["0", "80", "90"].map((m) => <Link key={m} href={withMin(m)} aria-current={String(min) === m ? "true" : undefined} className={`flex h-9 items-center rounded-full px-3.5 text-sm font-semibold ${String(min) === m ? "bg-brand text-white" : ""}`}>{m === "0" ? "All" : `${m}%+`}</Link>)}
+              </nav>
+            )}
+          </div>
+
+          {!total && <Empty>No artists match all of those filters. Remove one or two and search again.</Empty>}
+
+          {!role && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              {plain.map((a) => <ArtistCard key={a.id} artist={a} saved={saved.includes(a.id)} meta={<><span className="block truncate text-ink">{talentTitles(a).join(" • ")}</span><span className="block truncate">{ageOn(a.dateOfBirth)} yrs, {a.city}</span></>} />)}
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {shown.map(({ artist: a, match }) => {
+              const app = apps.find((x) => x.artistId === a.id);
+              const href = `/studio/artists/${a.id}?character=${role!.c.id}`;
+              return (
+                <article key={a.id} className={`${card} p-3.5`}>
+                  <div className="flex gap-3.5">
+                    <Link href={href} tabIndex={-1} aria-hidden className="h-24 w-20 shrink-0 overflow-hidden rounded-xl"><ArtistPhoto artist={a} url={publicPhoto(a)} className="h-full w-full" /></Link>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-lg font-bold leading-tight"><Link href={href} className="hover:underline">{a.displayName}</Link></h3>
+                        <p className="text-2xl font-bold leading-none text-brand">{match.score}%</p>
+                      </div>
+                      <p className="mt-0.5 text-sm text-[#33365f]">{talentTitles(a).join(" • ")}</p>
+                      <p className="text-sm text-muted">{ageOn(a.dateOfBirth)} yrs, {cmToFeet(a.heightCm)}, {a.city}{a.willingToTravel ? ", will travel" : ""}</p>
+                      {a.skills.length > 0 && <p className="mt-1 text-sm">{a.skills.join(", ")}</p>}
                     </div>
                   </div>
-                  <MatchBreakdown match={match} compact />
-                  {a.skills.length > 0 && <p className="text-sm">{a.skills.join(" · ")}</p>}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {app ? (
-                      <>
-                        <span className="text-sm text-muted">{STATUS_LABEL[app.status]}</span>
-                        {!["shortlisted", "invited", "audition", "selected"].includes(app.status) && (
-                          <form action={setStatus}>
-                            <input type="hidden" name="applicationId" value={app.id} />
-                            <input type="hidden" name="status" value="shortlisted" />
-                            <button className={btnPrimary}>Shortlist</button>
-                          </form>
-                        )}
-                      </>
-                    ) : (
+                  <div className="mt-3"><MatchBreakdown match={match} compact /></div>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <span className="text-sm text-muted">{app ? STATUS_LABEL[app.status] : "Has not applied"}</span>
+                    {!app ? (
                       <form action={inviteArtist}>
-                        <input type="hidden" name="characterId" value={c.id} />
+                        <input type="hidden" name="characterId" value={role!.c.id} />
                         <input type="hidden" name="artistId" value={a.id} />
-                        <button className={btnGhost}>Invite to audition</button>
+                        <button className={`${btnSmall} gap-1.5 bg-tint text-brand hover:bg-line`}><Icon name="mail" size={17} />Invite to audition</button>
                       </form>
-                    )}
+                    ) : !DONE.includes(app.status) ? (
+                      <form action={setStatus}>
+                        <input type="hidden" name="applicationId" value={app.id} />
+                        <input type="hidden" name="status" value="shortlisted" />
+                        <button className={`${btnSmall} gap-1.5 bg-brand text-white hover:bg-brand-dark`}><Icon name="bookmark" size={17} />Shortlist</button>
+                      </form>
+                    ) : null}
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </section>
       </div>
     </div>

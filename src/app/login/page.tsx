@@ -1,30 +1,38 @@
 import { signIn } from "@/app/actions";
+import { SunsetScene } from "@/components/art";
+import { Icon, type IconName } from "@/components/icons";
+import { Logo } from "@/components/ui";
 import { listOrgs } from "@/lib/store";
 
-const DEMO = [
-  { userId: "u_kavya", title: "I'm an artist", who: "Kavya Shetty · actress, dancer, singer" },
-  { userId: "u_raghav", title: "I'm a filmmaker", who: "Raghav Iyengar · Kaveri Talkies (verified)" },
-  { userId: "u_admin", title: "Admin", who: "Verify houses, review reports" },
+export const metadata = { title: "Sign in" };
+
+const DEMO: { userId: string; title: string; who: string; icon: IconName }[] = [
+  { userId: "u_kavya", title: "I’m an artist", who: "Kavya Shetty, actor, dancer and singer", icon: "star" },
+  { userId: "u_raghav", title: "I’m a filmmaker", who: "Raghav Iyengar, Kaveri Talkies", icon: "slate" },
+  { userId: "u_admin", title: "Admin", who: "Production houses and reports", icon: "shield" },
 ];
 
 export default function Login() {
   const houses = listOrgs().filter((o) => o.verified).length;
   return (
-    <main className="flex min-h-dvh flex-col bg-black text-white">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-        <p className="font-display text-sm font-semibold uppercase tracking-[0.3em] text-gold">ReelChair</p>
-        <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-tight">Get cast in Kannada cinema</h1>
-        <p className="mt-3 text-sm text-white/70">Auditions from {houses} verified production houses. Free for artists. Genuine auditions never ask for money.</p>
-
-        <form action={signIn} className="mt-10 space-y-3">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col bg-card shadow-card">
+      <div className="relative flex min-h-[42dvh] flex-col justify-between overflow-hidden px-6 pb-14 pt-6">
+        <SunsetScene />
+        <div className="relative"><Logo size="lg" /></div>
+        <h1 className="relative mt-20 text-4xl font-bold leading-[1.08] text-white">Get cast in<br /><span className="text-[#c8c2ff]">Kannada cinema</span></h1>
+      </div>
+      <div className="rc-rise relative -mt-7 flex-1 rounded-t-3xl bg-card px-6 pb-10 pt-7">
+        <p className="leading-relaxed text-[#33365f]">Auditions from {houses} verified production houses. Free for artists. Genuine auditions never ask for money.</p>
+        <form action={signIn} className="mt-6 space-y-3">
           {DEMO.map((d) => (
-            <button key={d.userId} name="userId" value={d.userId} className="block w-full rounded border border-white/15 bg-white/5 px-4 py-4 text-left hover:border-gold">
-              <span className="block font-display text-xl font-bold uppercase tracking-wide">{d.title}</span>
-              <span className="block text-sm text-white/60">{d.who}</span>
+            <button key={d.userId} name="userId" value={d.userId} className="flex w-full items-center gap-4 rounded-2xl border border-line bg-tint p-4 text-left transition hover:border-brand active:scale-[0.99]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-brand"><Icon name={d.icon} size={25} fill={d.icon === "star"} /></span>
+              <span className="flex-1"><span className="block text-lg font-bold leading-tight">{d.title}</span><span className="block text-sm text-muted">{d.who}</span></span>
+              <Icon name="chevron" size={19} />
             </button>
           ))}
         </form>
-        <p className="mt-6 text-xs text-white/50">Demo mode: pick a sample account. With Supabase connected, artists and filmmakers sign in with their phone number and a one-time code.</p>
+        <p className="mt-6 text-sm text-muted">Demo mode: pick a sample account. Later, artists and filmmakers sign in with their phone number and a one-time code.</p>
       </div>
     </main>
   );

@@ -8,7 +8,7 @@ export interface DiscoverCard {
   id: string;
   kind: DiscoverKind;
   title: string;
-  label: string; // small caps line under the title
+  label: string; // line under the title
   badge?: string; // e.g. "Spotlight", "Casting call", "Poster release"
   verified: boolean;
   art: { from: string; to: string; glow: string; motif: "portrait" | "poster" | "slate" };
